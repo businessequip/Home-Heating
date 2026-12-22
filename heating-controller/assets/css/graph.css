@@ -1,0 +1,232 @@
+/* Room temperatures graph — [heating_graph] */
+
+.hc-gr {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	padding: 20px;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 16px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	font-family: inherit;
+}
+
+.hc-gr-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.hc-gr-title {
+	margin: 0;
+	font-size: 1.3rem;
+	color: #1a1a1a;
+}
+
+.hc-gr-controls {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.hc-gr-updated {
+	font-size: 0.8rem;
+	color: #6b7280;
+}
+
+/* Buttons: strong selectors so a theme's own button styling can't override them */
+.hc-gr .hc-gr-btn,
+.hc-gr .hc-gr-tf,
+.hc-gr .hc-gr-chip,
+.hc-gr .hc-gr-link {
+	box-sizing: border-box;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	line-height: 1.4;
+	letter-spacing: normal;
+	text-transform: none;
+	text-decoration: none;
+	box-shadow: none;
+	font-family: inherit;
+	cursor: pointer;
+}
+
+.hc-gr .hc-gr-btn {
+	padding: 6px 12px;
+	font-size: 0.85rem;
+	color: #374151;
+	background: #f3f4f6;
+	border: 1px solid #d1d5db;
+	border-radius: 8px;
+}
+
+.hc-gr .hc-gr-btn:hover:not(:disabled) {
+	background: #e5e7eb;
+}
+
+.hc-gr .hc-gr-btn:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.hc-gr-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	margin-bottom: 12px;
+}
+
+.hc-gr-tfs,
+.hc-gr-rooms-wrap {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.hc-gr-rooms {
+	display: contents;
+}
+
+.hc-gr-label {
+	margin-right: 4px;
+	font-size: 0.8rem;
+	color: #6b7280;
+}
+
+/* History buttons: same look as the room graphs */
+.hc-gr .hc-gr-tf {
+	padding: 3px 10px;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: #555;
+	background: #fff;
+	border: 1px solid #d1d5db;
+	border-radius: 20px;
+	transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.hc-gr .hc-gr-tf:hover {
+	background: #f3f4f6;
+	border-color: #9ca3af;
+}
+
+.hc-gr .hc-gr-tf.hc-gr-tf-active {
+	color: #fff;
+	background: #f97316;
+	border-color: #ea580c;
+}
+
+/* Room switches: filled with the line colour when on, plain when off */
+.hc-gr .hc-gr-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 12px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: #fff;
+	background: var(--c, #6b7280);
+	border: 1px solid var(--c, #6b7280);
+	border-radius: 20px;
+	transition: background 0.15s, color 0.15s, opacity 0.15s;
+}
+
+.hc-gr .hc-gr-chip .hc-gr-chip-temp {
+	font-weight: 500;
+	opacity: 0.9;
+}
+
+.hc-gr .hc-gr-chip.hc-gr-chip-off {
+	color: #9ca3af;
+	background: #fff;
+	border: 1px dashed #d1d5db;
+	text-decoration: line-through;
+}
+
+.hc-gr .hc-gr-link {
+	padding: 2px 6px;
+	font-size: 0.8rem;
+	color: #2563eb;
+	background: none;
+	border: 0;
+	text-decoration: underline;
+}
+
+.hc-gr-chart-wrap {
+	position: relative;
+	width: 100%;
+	height: 480px;
+}
+
+.hc-gr-note {
+	margin: 8px 0 0;
+	font-size: 0.8rem;
+	color: #6b7280;
+}
+
+.hc-gr-note[hidden] {
+	display: none;
+}
+
+@media (max-width: 700px) {
+	.hc-gr-chart-wrap {
+		height: 340px;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	.hc-gr {
+		background: #1f1f1f;
+		border-color: #3a3a3a;
+	}
+
+	.hc-gr-title {
+		color: #f0f0f0;
+	}
+
+	.hc-gr-updated,
+	.hc-gr-label,
+	.hc-gr-note {
+		color: #9ca3af;
+	}
+
+	.hc-gr .hc-gr-btn {
+		color: #e5e7eb;
+		background: #2a2a2a;
+		border-color: #3a3a3a;
+	}
+
+	.hc-gr .hc-gr-tf {
+		color: #ccc;
+		background: #2a2a2a;
+		border-color: #444;
+	}
+
+	.hc-gr .hc-gr-tf:hover {
+		background: #333;
+	}
+
+	.hc-gr .hc-gr-tf.hc-gr-tf-active {
+		color: #fff;
+		background: #f97316;
+		border-color: #ea580c;
+	}
+
+	.hc-gr .hc-gr-chip.hc-gr-chip-off {
+		color: #6b7280;
+		background: #2a2a2a;
+		border-color: #444;
+	}
+
+	.hc-gr .hc-gr-link {
+		color: #60a5fa;
+	}
+}

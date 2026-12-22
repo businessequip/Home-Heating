@@ -1,0 +1,436 @@
+/*
+ * Heating Controller — Dashboard Styles
+ * ======================================
+ */
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+.hc-dashboard {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 0 16px 40px;
+	box-sizing: border-box;
+}
+
+.hc-dashboard-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 20px 0 16px;
+	border-bottom: 2px solid #f0f0f0;
+	margin-bottom: 24px;
+}
+
+.hc-dashboard-title {
+	margin: 0;
+	font-size: 1.6rem;
+	font-weight: 700;
+	color: #1a1a1a;
+}
+
+.hc-dashboard-controls {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.hc-last-updated {
+	font-size: 0.8rem;
+	color: #888;
+}
+
+/* ── Room grid ──────────────────────────────────────────────────────────── */
+
+.hc-room-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+	gap: 24px;
+}
+
+/* ── Room card ──────────────────────────────────────────────────────────── */
+
+.hc-room-card {
+	background: #fff;
+	border: 2px solid #e0e0e0;
+	border-radius: 12px;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+	overflow: hidden;
+	transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hc-room-card.hc-heating-on {
+	border-color: #f97316;
+	box-shadow: 0 4px 16px rgba(249,115,22,0.18);
+}
+
+.hc-room-card.hc-heating-off {
+	border-color: #e0e0e0;
+}
+
+/* ── Room header ────────────────────────────────────────────────────────── */
+
+.hc-room-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 20px 12px;
+	background: #fafafa;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.hc-heating-on .hc-room-header {
+	background: linear-gradient(90deg, #fff7ed, #fafafa);
+}
+
+.hc-room-name {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: #1a1a1a;
+}
+
+.hc-heating-status {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.82rem;
+	font-weight: 600;
+}
+
+.hc-status-indicator {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.hc-status-indicator.hc-on {
+	background: #f97316;
+	box-shadow: 0 0 6px rgba(249,115,22,0.7);
+	animation: hc-pulse 1.8s infinite;
+}
+
+.hc-status-indicator.hc-off {
+	background: #d1d5db;
+}
+
+@keyframes hc-pulse {
+	0%, 100% { opacity: 1; }
+	50%       { opacity: 0.45; }
+}
+
+.hc-status-label {
+	color: #555;
+}
+
+.hc-heating-on .hc-status-label {
+	color: #ea580c;
+}
+
+/* ── Room body ──────────────────────────────────────────────────────────── */
+
+.hc-room-body {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 20px;
+}
+
+/* ── Temperature display ────────────────────────────────────────────────── */
+
+.hc-temperature {
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+	flex-shrink: 0;
+}
+
+.hc-temp-value {
+	font-size: 3rem;
+	font-weight: 800;
+	line-height: 1;
+	color: #1a1a1a;
+	letter-spacing: -0.02em;
+}
+
+.hc-temp-block {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+.hc-target {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: #16a34a;
+}
+
+.hc-target[hidden] {
+	display: none;
+}
+
+.hc-temp-value.hc-temp-unknown {
+	color: #bbb;
+}
+
+.hc-temp-unit {
+	font-size: 1.2rem;
+	font-weight: 500;
+	color: #666;
+	margin-left: 2px;
+}
+
+/* ── Device state chips ─────────────────────────────────────────────────── */
+
+.hc-device-states {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex: 1;
+}
+
+.hc-device-state {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	border-radius: 6px;
+	font-size: 0.82rem;
+	background: #f5f5f5;
+	border: 1px solid transparent;
+}
+
+.hc-device-state.hc-active {
+	background: #fff7ed;
+	border-color: #fed7aa;
+}
+
+.hc-device-state.hc-inactive {
+	background: #f5f5f5;
+	border-color: #e5e5e5;
+}
+
+.hc-device-state.hc-unknown {
+	background: #f9f9f9;
+	opacity: 0.6;
+}
+
+.hc-device-icon {
+	font-size: 1rem;
+	flex-shrink: 0;
+}
+
+.hc-device-label {
+	color: #666;
+	font-weight: 500;
+	flex: 1;
+}
+
+.hc-device-value {
+	font-weight: 700;
+	font-size: 0.8rem;
+	color: #1a1a1a;
+}
+
+.hc-device-state.hc-active .hc-device-value {
+	color: #ea580c;
+}
+
+/* ── Graph section ──────────────────────────────────────────────────────── */
+
+.hc-room-graph {
+	border-top: 1px solid #f0f0f0;
+	padding: 12px 20px 20px;
+}
+
+.hc-graph-controls {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.hc-graph-label {
+	font-size: 0.78rem;
+	color: #888;
+	margin-right: 4px;
+}
+
+.hc-tf-btn {
+	padding: 3px 10px;
+	border: 1px solid #d1d5db;
+	background: #fff;
+	border-radius: 20px;
+	font-size: 0.75rem;
+	font-weight: 500;
+	cursor: pointer;
+	color: #555;
+	transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.hc-tf-btn:hover {
+	background: #f3f4f6;
+	border-color: #9ca3af;
+}
+
+.hc-tf-btn.hc-tf-active {
+	background: #f97316;
+	border-color: #ea580c;
+	color: #fff;
+}
+
+.hc-chart-wrap {
+	position: relative;
+	height: 200px;
+	width: 100%;
+}
+
+.hc-chart-wrap canvas {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+
+.hc-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 14px;
+	border-radius: 8px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+	border: none;
+	transition: background 0.15s, opacity 0.15s;
+}
+
+.hc-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.hc-btn-secondary {
+	background: #f3f4f6;
+	color: #374151;
+	border: 1px solid #d1d5db;
+}
+
+.hc-btn-secondary:hover:not(:disabled) {
+	background: #e5e7eb;
+}
+
+/* ── Empty / access states ──────────────────────────────────────────────── */
+
+.hc-empty-state,
+.hc-access-denied {
+	text-align: center;
+	padding: 60px 20px;
+	color: #6b7280;
+	font-size: 1rem;
+}
+
+.hc-empty-state a,
+.hc-access-denied a {
+	color: #f97316;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media ( max-width: 480px ) {
+	.hc-room-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.hc-dashboard-header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+	}
+
+	.hc-temp-value {
+		font-size: 2.4rem;
+	}
+
+	.hc-chart-wrap {
+		height: 160px;
+	}
+}
+
+@media ( prefers-color-scheme: dark ) {
+	.hc-dashboard {
+		color: #f0f0f0;
+	}
+
+	.hc-room-card {
+		background: #1e1e1e;
+		border-color: #333;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+	}
+
+	.hc-room-card.hc-heating-on {
+		border-color: #f97316;
+	}
+
+	.hc-room-header {
+		background: #2a2a2a;
+		border-bottom-color: #333;
+	}
+
+	.hc-heating-on .hc-room-header {
+		background: linear-gradient(90deg, #2d1a0e, #2a2a2a);
+	}
+
+	.hc-room-name,
+	.hc-temp-value,
+	.hc-device-value,
+	.hc-dashboard-title {
+		color: #f0f0f0;
+	}
+
+	.hc-device-state {
+		background: #2a2a2a;
+		border-color: #3a3a3a;
+	}
+
+	.hc-device-state.hc-active {
+		background: #2d1a0e;
+		border-color: #7c2d12;
+	}
+
+	.hc-device-state.hc-inactive {
+		background: #242424;
+	}
+
+	.hc-room-graph {
+		border-top-color: #333;
+	}
+
+	.hc-tf-btn {
+		background: #2a2a2a;
+		border-color: #444;
+		color: #ccc;
+	}
+
+	.hc-tf-btn:hover {
+		background: #333;
+	}
+
+	.hc-btn-secondary {
+		background: #2a2a2a;
+		color: #ddd;
+		border-color: #444;
+	}
+
+	.hc-btn-secondary:hover:not(:disabled) {
+		background: #333;
+	}
+
+	.hc-dashboard-header {
+		border-bottom-color: #333;
+	}
+}
