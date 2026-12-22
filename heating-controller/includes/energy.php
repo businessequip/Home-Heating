@@ -156,7 +156,23 @@ function hc_bright_get( string $path, array $query = [], bool $retry = true ) {
 }
 
 /**
+ * Is this resource the electricity consumption (kWh) one?
+ * The Bright API labels it by classifier, by name, or both, depending on the call.
+ */
+function hc_bright_is_electricity_consumption( array $resource ): bool {
+	$classifier = strtolower( (string) ( $resource['classifier'] ?? '' ) );
+	if ( $classifier === 'electricity.consumption' ) {
+		return true;
+	}
+
+	$name = strtolower( (string) ( $resource['name'] ?? '' ) );
+	return str_contains( $name, 'electricity' ) && str_contains( $name, 'consumption' ) && ! str_contains( $name, 'cost' );
+}
+
+/**
  * Find the electricity consumption resource on the account and remember its ID.
+ * Looks in the entity list first, then asks each entity for its own resources.
+ * If nothing matches, the error lists what the account does contain.
  *
  * @return string|WP_Error Resource ID.
  */
@@ -166,16 +182,45 @@ function hc_bright_discover_resource() {
 		return $entities;
 	}
 
+	$seen = [];
+
 	foreach ( $entities as $entity ) {
-		foreach ( (array) ( $entity['resources'] ?? [] ) as $resource ) {
-			if ( ( $resource['classifier'] ?? '' ) === 'electricity.consumption' && ! empty( $resource['resourceId'] ) ) {
+		if ( ! is_array( $entity ) ) {
+			continue;
+		}
+
+		$resources = (array) ( $entity['resources'] ?? [] );
+
+		// The list view may leave out classifiers, so fetch the entity's resources too.
+		$ve_id = (string) ( $entity['veId'] ?? '' );
+		if ( $ve_id !== '' ) {
+			$detail = hc_bright_get( '/virtualentity/' . rawurlencode( $ve_id ) . '/resources' );
+			if ( ! is_wp_error( $detail ) ) {
+				$resources = array_merge( $resources, (array) ( $detail['resources'] ?? $detail ) );
+			}
+		}
+
+		foreach ( $resources as $resource ) {
+			if ( ! is_array( $resource ) ) {
+				continue;
+			}
+
+			$seen[] = trim( ( $entity['name'] ?? 'entity' ) . ': ' . ( $resource['name'] ?? '?' ) . ' [' . ( $resource['classifier'] ?? 'no classifier' ) . ']' );
+
+			if ( ! empty( $resource['resourceId'] ) && hc_bright_is_electricity_consumption( $resource ) ) {
 				update_option( 'hc_bright_resource_id', sanitize_text_field( $resource['resourceId'] ), false );
 				return $resource['resourceId'];
 			}
 		}
 	}
 
-	return new WP_Error( 'hc_bright', 'No electricity consumption resource was found on this Bright account.' );
+	$found = $seen ? 'Found: ' . implode( '; ', array_slice( array_unique( $seen ), 0, 8 ) ) . '.' : 'The account returned no devices or resources.';
+
+	return new WP_Error(
+		'hc_bright',
+		'No electricity consumption resource was found on this Bright account. ' . $found .
+		' If there is none, open the Bright app and check that your smart meter is linked and shows usage.'
+	);
 }
 
 // ─── Sync ────────────────────────────────────────────────────────────────────

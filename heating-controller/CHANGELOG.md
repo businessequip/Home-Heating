@@ -6,6 +6,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.5.1] — 2026-12-22
+
+### Fixed
+- "No electricity consumption resource was found": the meter is now matched by name as well as by classifier, and each Bright entity's own resource list is checked. If nothing matches, the error lists what the account does contain.
+
 ## [1.5.0] — 2026-12-22
 
 ### Added
