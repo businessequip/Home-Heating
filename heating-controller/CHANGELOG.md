@@ -6,6 +6,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.5.2] — 2026-12-23
+
+### Changed
+- Bright HTTP errors now include the date range asked for and the start of Bright's reply, so a refused request can be diagnosed.
+- A refused readings request is retried a day at a time. Days Bright refuses are skipped and listed under "Last error", instead of stopping the whole fetch.
+
 ## [1.5.1] — 2026-12-22
 
 ### Fixed

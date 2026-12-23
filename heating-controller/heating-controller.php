@@ -3,7 +3,7 @@
  * Plugin Name: Home Heating Controller
  * Plugin URI:  https://businessequip.co.uk
  * Description: Monitor and control your home heating via eWeLink Cloud. Supports Sonoff TRVZB, ZBBridge-P and THR316D devices.
- * Version:     1.5.1
+ * Version:     1.5.2
  * Author:      Jim Drew
  * Author URI:  https://businessequip.co.uk
  * License:     GPL-2.0+
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'HC_VERSION',     '1.5.1' );
+define( 'HC_VERSION',     '1.5.2' );
 define( 'HC_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'HC_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'HC_PLUGIN_FILE', __FILE__ );

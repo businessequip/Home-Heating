@@ -148,7 +148,9 @@ function hc_bright_get( string $path, array $query = [], bool $retry = true ) {
 		return hc_bright_get( $path, $query, false );
 	}
 	if ( $code !== 200 ) {
-		return new WP_Error( 'hc_bright', 'Bright returned HTTP ' . $code . ' for ' . $path . '.' );
+		$snippet = trim( wp_strip_all_tags( substr( (string) wp_remote_retrieve_body( $response ), 0, 200 ) ) );
+		$params  = isset( $query['from'] ) ? ' (' . $query['from'] . ' to ' . $query['to'] . ', ' . $query['period'] . ')' : '';
+		return new WP_Error( 'hc_bright', 'Bright returned HTTP ' . $code . ' for ' . $path . $params . ( $snippet !== '' ? '. Reply: ' . $snippet : '.' ) );
 	}
 
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -223,6 +225,22 @@ function hc_bright_discover_resource() {
 	);
 }
 
+/**
+ * One readings request for a window of time.
+ *
+ * @return array|WP_Error List of [ timestamp, kWh ] pairs.
+ */
+function hc_bright_fetch_readings( string $resource, int $start, int $end ) {
+	$data = hc_bright_get( '/resource/' . rawurlencode( $resource ) . '/readings', [
+		'from'     => wp_date( 'Y-m-d\TH:i:s', $start ),
+		'to'       => wp_date( 'Y-m-d\TH:i:s', $end ),
+		'period'   => 'PT30M',
+		'function' => 'sum',
+	] );
+
+	return is_wp_error( $data ) ? $data : (array) ( $data['data'] ?? [] );
+}
+
 // ─── Sync ────────────────────────────────────────────────────────────────────
 
 /**
@@ -264,22 +282,28 @@ function hc_energy_sync( ?int $days = null ) {
 	$chunk = 9 * DAY_IN_SECONDS; // Half-hourly requests are limited to about 10 days each.
 
 	$written = 0;
+	$failed  = [];
+	$last_wp_error = null;
 
 	for ( $start = $from; $start < $to; $start += $chunk ) {
 		$end  = min( $start + $chunk, $to );
-		$data = hc_bright_get( '/resource/' . rawurlencode( $resource ) . '/readings', [
-			'from'     => wp_date( 'Y-m-d\TH:i:s', $start ),
-			'to'       => wp_date( 'Y-m-d\TH:i:s', $end ),
-			'period'   => 'PT30M',
-			'function' => 'sum',
-		] );
+		$rows = hc_bright_fetch_readings( $resource, $start, $end );
 
-		if ( is_wp_error( $data ) ) {
-			update_option( 'hc_energy_last_error', $data->get_error_message() . ' (' . current_time( 'mysql' ) . ')', false );
-			return $data;
+		// A refused window is retried a day at a time, so one bad day cannot block the rest.
+		if ( is_wp_error( $rows ) ) {
+			$rows = [];
+			for ( $day = $start; $day < $end; $day += DAY_IN_SECONDS ) {
+				$part = hc_bright_fetch_readings( $resource, $day, min( $day + DAY_IN_SECONDS, $end ) );
+				if ( is_wp_error( $part ) ) {
+					$failed[]      = wp_date( 'j M', $day );
+					$last_wp_error = $part;
+					continue;
+				}
+				$rows = array_merge( $rows, $part );
+			}
 		}
 
-		foreach ( (array) ( $data['data'] ?? [] ) as $row ) {
+		foreach ( $rows as $row ) {
 			if ( ! is_array( $row ) || ! isset( $row[0], $row[1] ) || ! is_numeric( $row[1] ) ) {
 				continue;
 			}
@@ -304,8 +328,14 @@ function hc_energy_sync( ?int $days = null ) {
 		}
 	}
 
+	// Nothing stored and every day refused: report Bright's own message.
+	if ( $failed && ! $written && $last_wp_error ) {
+		update_option( 'hc_energy_last_error', $last_wp_error->get_error_message() . ' (' . current_time( 'mysql' ) . ')', false );
+		return $last_wp_error;
+	}
+
 	update_option( 'hc_energy_last_sync', [ 'time' => $now, 'rows' => $written ], false );
-	update_option( 'hc_energy_last_error', '', false );
+	update_option( 'hc_energy_last_error', $failed ? 'Bright refused these days: ' . implode( ', ', array_unique( $failed ) ) . ' (' . current_time( 'mysql' ) . ')' : '', false );
 
 	return $written;
 }
