@@ -72,8 +72,38 @@ function hc_reschedule_cron() {
 	hc_schedule_cron();
 }
 
-// Hook the polling function to the cron event
-add_action( 'hc_poll_event', 'hc_poll_devices' );
+/**
+ * Put back any scheduled job that has gone missing.
+ *
+ * Activation hooks only run once, so without this a dropped event stays dropped.
+ */
+function hc_ensure_cron() {
+	hc_schedule_cron();
+	hc_schedule_energy_cron();
+}
+add_action( 'init', 'hc_ensure_cron' );
+
+/**
+ * Cron wrapper: poll, and record when the job ran and what happened.
+ *
+ * The start time is saved first, so a run that dies part way through
+ * (timeout or fatal error) shows as started but not finished.
+ */
+function hc_run_cron_poll() {
+	$run = [
+		'started'  => time(),
+		'finished' => 0,
+		'message'  => '',
+	];
+	update_option( 'hc_last_cron_run', $run, false );
+
+	$result = hc_poll_devices();
+
+	$run['finished'] = time();
+	$run['message']  = $result['message'];
+	update_option( 'hc_last_cron_run', $run, false );
+}
+add_action( 'hc_poll_event', 'hc_run_cron_poll' );
 
 /**
  * Main polling function — fetches device states and stores history.

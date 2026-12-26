@@ -624,6 +624,9 @@ function hc_render_advanced_tab() {
 	</form>
 
 	<hr />
+	<?php hc_render_cron_status(); ?>
+
+	<hr />
 	<h2>Manual Poll</h2>
 	<p>Force an immediate data fetch from eWeLink:</p>
 	<button id="hc-refresh-now" class="button button-secondary">&#8635; Refresh Now</button>
@@ -659,5 +662,48 @@ function hc_render_advanced_tab() {
 		});
 	});
 	</script>
+	<?php
+}
+
+/**
+ * Show whether the scheduled poll is queued and what its last run did.
+ */
+function hc_render_cron_status() {
+	$next     = wp_next_scheduled( 'hc_poll_event' );
+	$run      = get_option( 'hc_last_cron_run', [] );
+	$disabled = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
+	$format   = 'j M Y H:i:s';
+
+	if ( ! $next ) {
+		$next_text = 'Not scheduled';
+	} elseif ( $next < time() ) {
+		$next_text = wp_date( $format, $next ) . ' (overdue by ' . human_time_diff( $next ) . ')';
+	} else {
+		$next_text = wp_date( $format, $next );
+	}
+
+	if ( empty( $run['started'] ) ) {
+		$run_text = 'No run recorded yet';
+	} elseif ( empty( $run['finished'] ) ) {
+		$run_text = wp_date( $format, $run['started'] ) . ' - started but has not finished';
+	} else {
+		$run_text = wp_date( $format, $run['started'] ) . ' - ' . $run['message'];
+	}
+	?>
+	<h2>Scheduled Poll</h2>
+	<table class="form-table">
+		<tr>
+			<th>Next run</th>
+			<td><?php echo esc_html( $next_text ); ?></td>
+		</tr>
+		<tr>
+			<th>Last cron run</th>
+			<td><?php echo esc_html( $run_text ); ?></td>
+		</tr>
+		<tr>
+			<th>WP-Cron trigger</th>
+			<td><?php echo $disabled ? 'DISABLE_WP_CRON is set, so a server cron job must call wp-cron.php.' : 'Runs when the site receives visits.'; ?></td>
+		</tr>
+	</table>
 	<?php
 }

@@ -6,6 +6,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.5.3] — 2026-12-26
+
+### Fixed
+- A scheduled poll or electricity fetch that has dropped out of WP-Cron is now put back on the next page load, instead of staying off until the plugin is reactivated.
+
+### Added
+- "Scheduled Poll" status on the Advanced tab: next run time, what the last cron run did, and how WP-Cron is triggered.
+
+---
+
 ## [1.5.2] — 2026-12-23
 
 ### Changed
