@@ -60,9 +60,11 @@
 			draw();
 
 			const has = data.times.length > 0;
+			const hp  = ( data.heatPump || [] ).filter( function ( v ) { return v !== null; } );
+			const hpText = hp.length ? ' · heat pump ' + hp.reduce( function ( a, b ) { return a + b; }, 0 ).toFixed( 1 ) + ' kWh' : '';
 			if ( emptyEl ) emptyEl.hidden = has;
 			summary.textContent = has
-				? 'Total ' + Number( data.total ).toFixed( 1 ) + ' kWh · biggest ' + data.bucket + ' ' + Number( data.peak ).toFixed( 2 ) + ' kWh'
+				? 'Total ' + Number( data.total ).toFixed( 1 ) + ' kWh · biggest ' + data.bucket + ' ' + Number( data.peak ).toFixed( 2 ) + ' kWh' + hpText
 				: '';
 			updated.textContent = has ? 'Latest ' + tooltipTitle( data.times[ data.times.length - 1 ] ) : '';
 		} );
@@ -71,9 +73,16 @@
 	function draw() {
 		if ( ! canvas || typeof Chart === 'undefined' ) return;
 
+		// The heat pump bar is drawn over the whole-house bar, as a part of it.
+		const sets = [ { label: 'Electricity', data: data.kwh, backgroundColor: '#a855f7', borderRadius: 2, grouped: false, order: 2 } ];
+		if ( data.heatPump && data.heatPump.some( function ( v ) { return v !== null; } ) ) {
+			sets.push( { label: 'of which heat pump', data: data.heatPump, backgroundColor: '#f59e0b', borderRadius: 2, grouped: false, order: 1, barPercentage: 0.5 } );
+		}
+
 		if ( chart ) {
-			chart.data.labels           = data.times;
-			chart.data.datasets[0].data = data.kwh;
+			chart.data.labels   = data.times;
+			chart.data.datasets = sets;
+			chart.options.plugins.legend.display = sets.length > 1;
 			chart.update( 'none' );
 			return;
 		}
@@ -85,22 +94,17 @@
 			type: 'bar',
 			data: {
 				labels: data.times,
-				datasets: [ {
-					label:           'Electricity',
-					data:            data.kwh,
-					backgroundColor: '#a855f7',
-					borderRadius:    2,
-				} ],
+				datasets: sets,
 			},
 			options: {
 				responsive:          true,
 				maintainAspectRatio: false,
 				plugins: {
-					legend: { display: false },
+					legend: { display: sets.length > 1 },
 					tooltip: {
 						callbacks: {
 							title: function ( items ) { return tooltipTitle( items[0].label ); },
-							label: function ( item ) { return ' ' + item.parsed.y.toFixed( 2 ) + ' kWh'; },
+							label: function ( item ) { return item.parsed.y === null ? '' : ' ' + item.dataset.label + ': ' + item.parsed.y.toFixed( 2 ) + ' kWh'; },
 						},
 					},
 				},

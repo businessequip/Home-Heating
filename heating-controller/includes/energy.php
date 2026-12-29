@@ -434,7 +434,7 @@ function hc_get_energy_kw_series( array $times, int $bucket ): ?array {
  * kWh per bar for the [energy_graph] shortcode.
  *
  * @param string $timeframe '6h'|'24h'|'7d'|'30d'|'all'
- * @return array{times:string[],kwh:float[],bucket:string,total:float,peak:float}
+ * @return array{heatPump:array,times:string[],kwh:float[],bucket:string,total:float,peak:float}
  */
 function hc_get_energy_graph_data( string $timeframe = '7d' ): array {
 	global $wpdb;
@@ -473,7 +473,18 @@ function hc_get_energy_graph_data( string $timeframe = '7d' ): array {
 
 	$kwh = array_map( function ( $v ) { return round( $v, 3 ); }, array_values( $bars ) );
 
+	// Heat pump share, where the bars are whole days (Vaillant figures are daily).
+	$heat_pump = [];
+	if ( 0 === $size && $bars ) {
+		$daily = hc_hp_get_daily( substr( (string) array_key_first( $bars ), 0, 10 ) );
+		foreach ( array_keys( $bars ) as $key ) {
+			$day         = $daily[ substr( $key, 0, 10 ) ] ?? null;
+			$heat_pump[] = $day ? round( $day['heating'] + $day['hotwater'], 3 ) : null;
+		}
+	}
+
 	return [
+		'heatPump' => $heat_pump,
 		'times'  => array_keys( $bars ),
 		'kwh'    => $kwh,
 		'bucket' => $size === 0 ? 'day' : ( $size === 1800 ? 'half-hour' : 'hour' ),
