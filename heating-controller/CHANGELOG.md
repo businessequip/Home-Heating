@@ -6,6 +6,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.6.0] — 2026-12-29
+
+### Added
+- "Heat Pump" settings tab to upload the CSV files exported by the myVAILLANT app.
+- `[heat_pump]` shortcode: daily electricity used (heating and hot water), heat produced and COP.
+- VRC 720 room temperature and target, hot water and outdoor temperature lines on `[heating_graph]`.
+- Heat pump share on the daily views (30d and All) of `[energy_graph]`.
+
+---
+
 ## [1.5.3] — 2026-12-26
 
 ### Fixed

@@ -8,6 +8,7 @@
  *   Hot Water Cylinder — choose the top/middle/bottom thermometers
  *   Outdoor Weather — Met Office API key and location
  *   Electricity — Bright login, test connection, backfill
+ *   Heat Pump   — upload myVAILLANT CSV exports
  *   Advanced    — poll interval, etc.
  */
 
@@ -191,6 +192,7 @@ function hc_settings_page() {
 				'cylinder'   => 'Hot Water Cylinder',
 				'weather'    => 'Outdoor Weather',
 				'energy'     => 'Electricity',
+				'heatpump'   => 'Heat Pump',
 				'advanced'   => 'Advanced',
 			];
 			foreach ( $tabs as $slug => $label ) {
@@ -218,6 +220,9 @@ function hc_settings_page() {
 					break;
 				case 'energy':
 					hc_render_energy_tab();
+					break;
+				case 'heatpump':
+					hc_render_heatpump_tab();
 					break;
 				case 'advanced':
 					hc_render_advanced_tab();
