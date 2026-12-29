@@ -116,6 +116,33 @@ function hc_get_rooms_graph_data( string $timeframe = '24h' ): array {
 		];
 	}
 
+	// Heat pump temperatures from the uploaded myVAILLANT files (ids -2 and below).
+	$since     = isset( $spans[ $timeframe ] ) ? wp_date( 'Y-m-d H:i:s', time() - $spans[ $timeframe ] ) : '';
+	$hp_series = hc_hp_get_temperature_series( $since, $bucket );
+	$hp_lines  = [
+		'room_temp'    => [ -2, 'VRC 720 room', '#be123c', false ],
+		'room_target'  => [ -3, 'VRC 720 target', '#f43f5e', true ],
+		'dhw_temp'     => [ -4, 'HP hot water', '#c2410c', false ],
+		'outdoor_temp' => [ -5, 'HP outdoor', '#0369a1', true ],
+	];
+
+	foreach ( $hp_lines as $metric => [ $id, $name, $colour, $dashed ] ) {
+		if ( empty( $hp_series[ $metric ] ) ) {
+			continue;
+		}
+		foreach ( $hp_series[ $metric ] as $t => $value ) {
+			$times[ $t ]          = true;
+			$by_room[ $id ][ $t ] = $value;
+		}
+		$meta[] = [
+			'id'     => $id,
+			'name'   => $name,
+			'colour' => $colour,
+			'dashed' => $dashed,
+			'temps'  => [],
+		];
+	}
+
 	ksort( $times );
 	$times = array_keys( $times );
 
